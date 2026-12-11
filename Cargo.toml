@@ -1,0 +1,57 @@
+[package]
+name = "ldlt-npu"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT"
+description = "Deterministic no_std simulation of a weight-stationary systolic NPU"
+repository = "https://github.com/jpeckenpaugh/ldlt-npu"
+homepage = "https://lodolite.livive.net/"
+documentation = "https://docs.rs/ldlt-npu"
+readme = "README.md"
+keywords = ["npu", "systolic", "simulation", "no_std", "int8"]
+categories = ["simulation", "embedded", "no-std"]
+include = [
+    "src/**/*.rs",
+    "tests/**/*.rs",
+    "benches/**/*.rs",
+    "examples/**/*.rs",
+    "docs/ARCHITECTURE.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+]
+
+[lib]
+name = "ldlt_npu"
+path = "src/lib.rs"
+
+[dependencies]
+
+[dev-dependencies]
+
+[[bench]]
+name = "workloads"
+harness = false
+
+[[bench]]
+name = "streaming"
+harness = false
+
+[[bench]]
+name = "shadow"
+harness = false
+
+[[bench]]
+name = "mesh"
+harness = false
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
