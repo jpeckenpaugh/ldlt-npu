@@ -48,10 +48,3 @@ harness = false
 
 [package.metadata.docs.rs]
 all-features = true
-
-[lints.rust]
-unsafe_code = "forbid"
-missing_debug_implementations = "warn"
-
-[lints.clippy]
-all = { level = "warn", priority = -1 }
