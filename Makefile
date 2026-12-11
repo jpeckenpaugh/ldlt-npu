@@ -46,7 +46,7 @@ bench:
 
 package:
 	$(CARGO) package --list
-	$(CARGO) package --allow-dirty
+	$(CARGO) package
 
 clean:
 	$(CARGO) clean

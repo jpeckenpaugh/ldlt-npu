@@ -37,4 +37,4 @@ jobs:
         run: cargo package --list
 
       - name: Package verification
-        run: cargo package --allow-dirty
+        run: cargo package
