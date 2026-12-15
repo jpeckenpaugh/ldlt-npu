@@ -434,8 +434,8 @@ mod tests {
         for (m, exp_row) in expected.iter_mut().enumerate() {
             for (n, e) in exp_row.iter_mut().enumerate() {
                 let mut acc = 0i32;
-                for k in 0..DIM {
-                    acc += (a[m][k] as i32) * (b[k][n] as i32);
+                for (k, b_row) in b.iter().enumerate() {
+                    acc += (a[m][k] as i32) * (b_row[n] as i32);
                 }
                 *e = acc;
             }
@@ -688,8 +688,8 @@ mod tests {
         let mut expected = [[0i32; DIM]; DIM];
         for (m, exp_row) in expected.iter_mut().enumerate() {
             for (n, value) in exp_row.iter_mut().enumerate() {
-                for k in 0..DIM {
-                    *value += (a[m][k] as i32) * (b[k][n] as i32);
+                for (k, b_row) in b.iter().enumerate() {
+                    *value += (a[m][k] as i32) * (b_row[n] as i32);
                 }
             }
         }

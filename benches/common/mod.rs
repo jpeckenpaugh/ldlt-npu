@@ -582,8 +582,7 @@ fn deterministic_gemm<const DIM: usize, P: Precision>(
     check_outputs(&context, "run 2 vs run 1 output", &second, &first)?;
     if first_counters != second_counters {
         return Err(format!(
-            "{context}: run 2 vs run 1 counters differ: {:?} vs {:?}",
-            second_counters, first_counters
+            "{context}: run 2 vs run 1 counters differ: {second_counters:?} vs {first_counters:?}"
         ));
     }
     Ok(RunReport {
@@ -617,8 +616,7 @@ fn deterministic_conv<const DIM: usize, P: Precision>(
     check_outputs(&context, "run 2 vs run 1 output", &second, &first)?;
     if first_counters != second_counters {
         return Err(format!(
-            "{context}: run 2 vs run 1 counters differ: {:?} vs {:?}",
-            second_counters, first_counters
+            "{context}: run 2 vs run 1 counters differ: {second_counters:?} vs {first_counters:?}"
         ));
     }
     Ok(RunReport {

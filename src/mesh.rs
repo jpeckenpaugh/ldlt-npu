@@ -295,14 +295,14 @@ impl<const DIM: usize, P: Precision> LodoliteMesh<2, 2, DIM, P> {
                     };
 
                     let mut inputs = [[BoundaryIn::default(); 2]; 2];
-                    for col in 0..2 {
+                    for (col, &upper_pin) in upper_pins.iter().enumerate() {
                         inputs[0][col] = BoundaryIn {
                             west: upper_west,
                             ..Default::default()
                         };
                         inputs[1][col] = BoundaryIn {
                             west: lower_west,
-                            north_psum: upper_pins[col],
+                            north_psum: upper_pin,
                             ..Default::default()
                         };
                     }

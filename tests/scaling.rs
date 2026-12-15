@@ -346,8 +346,8 @@ fn run_single_tile_gemm<const DIM: usize, P: Precision>() {
     for m in 0..DIM {
         for n in 0..DIM {
             let mut sum = 0i64;
-            for k in 0..DIM {
-                sum += P::elem_to_i64(a[m][k]) * P::elem_to_i64(b[k][n]);
+            for (k, b_row) in b.iter().enumerate() {
+                sum += P::elem_to_i64(a[m][k]) * P::elem_to_i64(b_row[n]);
             }
             expected[m][n] = sum;
         }
