@@ -33,11 +33,51 @@ jobs:
       - name: Wasm build
         run: cargo build --target wasm32-unknown-unknown
 
+      - name: Benchmark profile determinism
+        run: |
+          cargo bench --bench workloads -- --profile benches/profiles/standard.profile --deterministic-only > /tmp/profile-1.txt
+          cargo bench --bench workloads -- --profile benches/profiles/standard.profile --deterministic-only > /tmp/profile-2.txt
+          diff -u /tmp/profile-1.txt /tmp/profile-2.txt
+          if cargo bench --bench workloads -- --profile benches/profiles/invalid_dim.profile --deterministic-only > /tmp/invalid-dim.txt 2>&1; then
+            echo "invalid dim profile was unexpectedly accepted"
+            cat /tmp/invalid-dim.txt
+            exit 1
+          fi
+          if cargo bench --bench workloads -- --profile benches/profiles/invalid_precision.profile --deterministic-only > /tmp/invalid-precision.txt 2>&1; then
+            echo "invalid precision profile was unexpectedly accepted"
+            cat /tmp/invalid-precision.txt
+            exit 1
+          fi
+
       - name: Package list
         run: cargo package --list
 
       - name: Package verification
         run: cargo package
+
+  container:
+    name: Dev container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build dev container
+        run: docker build -t ldlt-npu-dev .
+
+      - name: Test and wasm build in container
+        run: |
+          docker run --rm ldlt-npu-dev sh -c 'cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --target wasm32-unknown-unknown'
+
+      - name: Profile determinism in container
+        run: |
+          docker run --rm ldlt-npu-dev sh -c 'cargo bench --bench workloads -- --profile benches/profiles/standard.profile --deterministic-only' > /tmp/profile-1.txt
+          docker run --rm ldlt-npu-dev sh -c 'cargo bench --bench workloads -- --profile benches/profiles/standard.profile --deterministic-only' > /tmp/profile-2.txt
+          diff -u /tmp/profile-1.txt /tmp/profile-2.txt
+          if docker run --rm ldlt-npu-dev sh -c 'cargo bench --bench workloads -- --profile benches/profiles/invalid_dim.profile --deterministic-only' > /tmp/invalid-dim.txt 2>&1; then
+            echo "invalid dim profile was unexpectedly accepted"
+            cat /tmp/invalid-dim.txt
+            exit 1
+          fi
 
   msrv:
     name: MSRV 1.70

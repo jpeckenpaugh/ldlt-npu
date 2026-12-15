@@ -28,8 +28,11 @@ cargo clippy --all-targets -- -D warnings
 # Verify the portable no_std target
 cargo build --target wasm32-unknown-unknown
 
-# Run the manual workload benchmark table
-cargo bench --bench workloads
+# Run the manual workload benchmark table using the default profile
+cargo bench --bench workloads -- --profile benches/profiles/standard.profile
+
+# Print only the deterministic report (output digest + simulated counters)
+cargo bench --bench workloads -- --profile benches/profiles/standard.profile --deterministic-only
 
 # Run the v2a M-streaming U(T) and tiled-vs-streamed tables
 cargo bench --bench streaming
@@ -41,12 +44,56 @@ cargo bench --bench shadow
 cargo bench --bench mesh
 ```
 
-Benchmark targets are declared with `harness = false`. The workload table
-covers a small dense GEMM, a 3×3 valid convolution, and a larger GEMM; the
-streaming, shadow, and mesh tables are described below. All four harnesses
-(`workloads`, `streaming`, `shadow`, `mesh`) validate every simulator result
-against a naive scalar `i32` reference once before timing, warm up, and report
-the median of five runs.
+Benchmark targets are declared with `harness = false`. The streaming, shadow,
+and mesh harnesses are fixed to the default 16 × 16 INT8 configuration and are
+described below; each validates every simulator result against a naive scalar
+`i32` reference once before timing, warms up, and reports the median of five
+runs.
+
+The `workloads` harness is profile-driven and generic over array size `DIM`
+and precision `P`. It uses the same host-only, zero-dependency support module
+(`benches/common/mod.rs`) as the profile tests, keeps configuration parsing out
+of the `#![no_std]` library, and validates each case twice against a generic
+scalar reference before timing.
+
+### Workload profile format
+
+Profiles are plain text files under `benches/profiles/`. An optional
+`version = 1` header may precede one or more `[case]` sections:
+
+```text
+version = 1
+
+[case]
+name = dim8-int8-gemm-16
+dim = 8
+precision = int8
+kind = gemm
+m = 16
+n = 16
+k = 16
+seed = 0x1001
+```
+
+- Required keys: `name`, `dim`, `precision`, `kind`, `seed`, plus shape keys.
+- `dim` must be one of `4, 8, 16, 32, 64` (the supported library dimensions).
+- `precision` must be one of `int2, ternary, int4, int8, int16`.
+- `kind = gemm` requires `m, n, k > 0`; `kind = conv` requires `h, w >= 3`.
+- `seed` accepts decimal or `0x` hexadecimal and deterministically generates
+  operands clamped to the precision's representable range.
+- Unknown keys, duplicate keys, missing required keys, duplicated case names,
+  unsupported sizes/precisions, and malformed shapes are rejected with a
+  nonzero exit status.
+
+`benches/profiles/standard.profile` covers dims `8` and `16`, precisions
+`int8` and `int16` across a 2×2 GEMM matrix, and two convolution cases. The
+harness runs every case twice, asserts that both simulator runs match each
+other and the scalar reference, and reports deterministic outputs (FNV-1a
+digest) and simulated counters separately from host wall-clock timing.
+`--deterministic-only` omits the timing table so two runs can be diffed
+exactly; `benches/profiles/invalid_dim.profile` and
+`benches/profiles/invalid_precision.profile` are negative fixtures used by
+tests and CI.
 
 ### Make targets
 
@@ -57,10 +104,21 @@ make help          # list targets
 make test          # debug tests
 make test-release  # optimized tests
 make lint          # fmt --check + clippy -D warnings
-make bench         # all four core benchmark harnesses
-make package       # cargo package --list + package verification
-make check         # test + lint
+make bench           # all four core benchmark harnesses
+make bench-profile   # deterministic report for benches/profiles/standard.profile
+make container-test  # build dev container and run checks inside
+make package         # cargo package --list + package verification
+make check           # test + lint
 ```
+
+### Development container
+
+The `Dockerfile` pins Rust `1.88.0` and installs `rustfmt`, `clippy`, and the
+`wasm32-unknown-unknown` target. `make container-test` (and the CI `container`
+job) builds the image and runs formatting, clippy, tests, the wasm library
+build, and profile determinism checks inside it. The container is host
+tooling only: the library remains unconditional `#![no_std]`,
+`#![forbid(unsafe_code)]`, zero-dependency, and zero-allocation.
 
 ## Public constants
 

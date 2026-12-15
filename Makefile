@@ -3,7 +3,7 @@
 SHELL := /bin/sh
 CARGO ?= cargo
 
-.PHONY: help check test test-release lint fmt fmt-check clippy bench package clean
+.PHONY: help check test test-release lint fmt fmt-check clippy bench bench-profile container-test package clean
 
 help:
 	@printf '%s\n' \
@@ -16,6 +16,8 @@ help:
 	  '  make fmt-check    verify formatting' \
 	  '  make clippy       clippy with warnings denied' \
 	  '  make bench        all four benchmark harnesses' \
+	  '  make bench-profile deterministic profile report (standard.profile)' \
+	  '  make container-test build dev container and run checks inside' \
 	  '  make package      package list + package verification' \
 	  '  make clean        remove build artifacts'
 
@@ -43,6 +45,13 @@ bench:
 	$(CARGO) bench --bench streaming
 	$(CARGO) bench --bench shadow
 	$(CARGO) bench --bench mesh
+
+bench-profile:
+	$(CARGO) bench --bench workloads -- --profile benches/profiles/standard.profile --deterministic-only
+
+container-test:
+	docker build -t ldlt-npu-dev .
+	docker run --rm ldlt-npu-dev sh -c 'cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo build --target wasm32-unknown-unknown'
 
 package:
 	$(CARGO) package --list
